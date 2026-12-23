@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from .database import SessionLocal
-from .models import User
+from .models import Conversation, User
 from .security import decode_access_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -44,3 +44,14 @@ def get_current_user(
     if user is None:
         raise _unauthorized()
     return user
+
+
+def get_owned_conversation(db: Session, conversation_id: int, user: User) -> Conversation:
+    conversation = (
+        db.query(Conversation)
+        .filter(Conversation.id == conversation_id, Conversation.user_id == user.id)
+        .first()
+    )
+    if conversation is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="会话不存在")
+    return conversation
