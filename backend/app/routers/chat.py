@@ -187,6 +187,11 @@ def stream_events(
                 model=model_id,
                 messages=build_llm_messages(system_prompt, history),
                 stream=True,
+                extra_body={
+                    "thinking": {
+                        "type": "enabled" if payload.deep_thinking else "disabled"
+                    }
+                },
             )
             for chunk in stream:
                 if not chunk.choices:
